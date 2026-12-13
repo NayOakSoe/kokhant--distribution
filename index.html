@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ko Khant ကုန်မျိုးစုံဖြန့်ချီရေး - POS & Stock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Myanmar', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Ko Khant ကုန်မျိုးစုံဖြန့်ချီရေး</h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-indigo-200 mt-0.5">
+            <span>ပေါင်းနားရပ်ကွက်၊ စလင်းမြို့ • 📞 09-982244473, 09-789789810</span>
+            <span id="sync-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-100">
+              ↻ ချိတ်ဆက်နေသည်...
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Tabs -->
+        <nav class="flex bg-indigo-800/70 p-1 rounded-xl gap-1">
+          <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-indigo-700 shadow">
+            🧾 Invoice
+          </button>
+          <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600">
+            📦 Stock
+          </button>
+          <button onclick="switchTab('sales')" id="tab-sales" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600">
+            📊 မှတ်တမ်း
+          </button>
+        </nav>
+
+        <!-- Sync & Settings Buttons -->
+        <button onclick="syncWithGoogleSheet(true)" id="btn-manual-sync" title="Google Sheet နှင့် Sync လုပ်မည်" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow">
+          🔄 Sync
+        </button>
+        <button onclick="openSettingsModal()" class="px-3 py-2 bg-indigo-800 hover:bg-indigo-900 text-indigo-100 rounded-xl text-xs font-semibold border border-indigo-500/40">
+          ⚙️ Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4">
+
+    <!-- ==================== 1. FULL SCREEN INVOICE POS TAB ==================== -->
+    <section id="view-pos" class="space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <div class="p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">🧾 အရောင်းဘောက်ချာ (Sales Invoice)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">ပစ္စည်းရွေးချယ်ပြီး အရေအတွက်နှင့် ရောင်းဈေးနှုန်းများကို ထည့်သွင်းပါ</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openProductModal(null, true)" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm flex items-center gap-1.5">
+              📦 ပစ္စည်းအသစ်ထည့်မယ် (Stock)
+            </button>
+            <button onclick="resetInvoice()" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold rounded-lg">
+              🗑️ ဘောက်ချာရှင်းမည်
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ဘောက်ချာနံပါတ်</label>
+            <input type="text" id="inv-voucher-no" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-mono font-bold text-indigo-700">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ဝယ်သူအမည် (Customer)</label>
+            <input type="text" id="inv-customer" placeholder="Walk-in Customer (သို့) ဝယ်သူအမည်" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">အရောင်းနေ့စွဲ</label>
+            <input type="date" id="inv-date" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <div class="px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-600">အမျိုးအစားစစ်ရန်:</label>
+            <select id="inv-cat-filter" onchange="renderInvoiceRows()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">အမျိုးအစားအားလုံး</option>
+            </select>
+          </div>
+          <button onclick="addInvoiceRow()" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-bold flex items-center gap-1.5 transition">
+            ➕ အသစ်ထပ်ထည့်မယ် (လိုင်းတိုးရန်)
+          </button>
+        </div>
+
+        <!-- Invoice Table (Only Remaining Stock Shown) -->
+        <div class="p-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase border-y border-slate-200">
+                <th class="p-3 w-12 text-center">စဉ်</th>
+                <th class="p-3">ပစ္စည်းအမည် (Select ရွေးပါ)</th>
+                <th class="p-3 w-28 text-center">လက်ကျန်</th>
+                <th class="p-3 w-28 text-center">အရေအတွက်</th>
+                <th class="p-3 w-40 text-right">ရောင်းဈေး (Ks)</th>
+                <th class="p-3 w-40 text-right">စုစုပေါင်း (Ks)</th>
+                <th class="p-3 w-14 text-center">ဖျက်</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-rows-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+
+          <div class="mt-3">
+            <button onclick="addInvoiceRow()" class="w-full py-2.5 border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-500 hover:text-indigo-600 rounded-xl text-sm font-semibold transition">
+              + ပစ္စည်းတစ်ကြောင်း အသစ်ထပ်ထည့်မယ်
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 bg-slate-50 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+          <div class="md:col-span-7">
+            <label class="block text-xs font-medium text-slate-600 mb-1">မှတ်ချက် (Note)</label>
+            <textarea id="inv-note" rows="2" placeholder="ဥပမာ - ငွေရှင်းပြီး / KBZPay ဖြင့်ပေးချေသည်" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div class="md:col-span-5 space-y-2.5 bg-white p-4 rounded-xl border border-slate-200">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-600">စုစုပေါင်းကျသင့်ငွေ (Subtotal):</span>
+              <span id="inv-subtotal" class="font-semibold text-slate-800">0 Ks</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-600">လျှော့ဈေး (Discount):</span>
+              <input type="number" id="inv-discount" value="0" min="0" oninput="updateInvoiceTotals()" class="w-32 text-right px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="pt-2.5 border-t border-slate-200 flex justify-between items-center">
+              <span class="font-bold text-slate-800 text-base">ပေးချေရမည့်ငွေ:</span>
+              <span id="inv-total" class="text-2xl font-bold text-indigo-700">0 Ks</span>
+            </div>
+            <button onclick="checkoutInvoice()" id="btn-checkout" class="w-full mt-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition text-sm sm:text-base disabled:opacity-50">
+              ✅ အရောင်းအတည်ပြုမည် & ဘောက်ချာထုတ်မည်
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 2. STOCK TAB ==================== -->
+    <section id="view-stock" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div>
+          <h2 class="font-bold text-lg text-slate-800">📦 ကုန်ပစ္စည်းနှင့် Stock စာရင်း</h2>
+          <p class="text-xs text-slate-500">စုစုပေါင်း Stock တန်ဖိုး (ဝယ်ရင်းဈေး): <span id="stock-page-cost-val" class="font-bold text-indigo-700 text-sm">0 Ks</span></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openProductModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow flex items-center gap-1">
+            ➕ ပစ္စည်းအသစ်ထည့်မည်
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th class="p-3 w-16 text-center">Sr.</th>
+              <th class="p-3">အမျိုးအမည်</th>
+              <th class="p-3">အမျိုးအစား</th>
+              <th class="p-3 text-right">ဝယ်ရင်းဈေး</th>
+              <th class="p-3 text-center">လက်ကျန်</th>
+              <th class="p-3 text-right">တန်ဖိုး</th>
+              <th class="p-3 text-right">လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="stock-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SALES HISTORY & REPORTS TAB ==================== -->
+    <section id="view-sales" class="hidden space-y-5">
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        
+        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs text-slate-300 flex items-center gap-1.5">📦 လက်ရှိ Stock စုစုပေါင်းတန်ဖိုး</p>
+            <p id="stat-stock-cost-value" class="text-2xl font-bold mt-2 text-amber-300">0 Ks</p>
+            <p class="text-xs text-slate-400 mt-1">(ရောင်းလိုက်ပါက အလိုအလျောက် နုတ်သွားမည်)</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs">
+            <span class="text-slate-300">လက်ကျန်ပစ္စည်း စုစုပေါင်း:</span>
+            <span id="stat-stock-total-qty" class="font-semibold text-emerald-300">0 ခု</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">📅 တစ်ရက်တာ စာရင်း</span>
+            <input type="date" id="report-daily-date" onchange="renderSalesReport()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="space-y-2 mt-1">
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs text-slate-500">ရောင်းရငွေ:</span>
+              <span id="stat-daily-revenue" class="text-xl font-bold text-slate-800">0 Ks</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs text-slate-500">အမြတ်ငွေ:</span>
+              <span id="stat-daily-profit" class="text-lg font-bold text-emerald-600">0 Ks</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+            <span>ဘောက်ချာအရေအတွက်:</span>
+            <span id="stat-daily-count" class="font-semibold text-slate-700">0 ခု</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">🗓️ တစ်လစာ စာရင်း</span>
+            <input type="month" id="report-monthly-month" onchange="renderSalesReport()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="space-y-2 mt-1">
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs text-slate-500">တစ်လရောင်းရငွေ:</span>
+              <span id="stat-monthly-revenue" class="text-xl font-bold text-indigo-700">0 Ks</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs text-slate-500">တစ်လအမြတ်ငွေ:</span>
+              <span id="stat-monthly-profit" class="text-lg font-bold text-emerald-600">0 Ks</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+            <span>ဘောက်ချာအရေအတွက်:</span>
+            <span id="stat-monthly-count" class="font-semibold text-slate-700">0 ခု</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800">🧾 အရောင်းမှတ်တမ်းများ</h3>
+            <p class="text-[11px] text-slate-400">ဝယ်ယူထားသော ပစ္စည်းအမျိုးအစားများကို တစ်ပါတည်း ကြည့်ရှုနိုင်ပြီး ဖျက်ပါက Stock ပြန်ပေါင်းပေးပါမည်</p>
+          </div>
+          <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+            <button onclick="setSalesFilter('daily')" id="filter-daily" class="px-3 py-1.5 rounded-md font-medium transition">ရွေးထားသောနေ့</button>
+            <button onclick="setSalesFilter('monthly')" id="filter-monthly" class="px-3 py-1.5 rounded-md font-medium transition">ရွေးထားသောလ</button>
+            <button onclick="setSalesFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-md font-medium bg-white text-indigo-700 shadow transition">အားလုံး</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="p-3">ဘောက်ချာ</th>
+                <th class="p-3">နေ့စွဲ</th>
+                <th class="p-3">ဝယ်သူ</th>
+                <th class="p-3">ဝယ်ယူသည့်အမျိုးအစား</th>
+                <th class="p-3 text-right">ရောင်းရငွေ</th>
+                <th class="p-3 text-right">အမြတ်</th>
+                <th class="p-3 text-right">လုပ်ဆောင်ချက်</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: GOOGLE SHEET SETTINGS ==================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-lg">⚙️ Google Sheet ချိတ်ဆက်မှု</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveSheetSettings(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
+        </div>
+        <div class="flex justify-between items-center pt-2">
+          <button type="button" onclick="resetToDefaultUrl()" class="text-xs text-indigo-600 hover:underline">မူလ URL ပြန်ထည့်မည်</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 bg-slate-100 rounded-lg text-slate-700">ပိတ်မည်</button>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold">ချိတ်ဆက်မည် & Sync</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT PRODUCT ==================== -->
+  <div id="product-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="product-modal-title" class="font-bold text-lg">ပစ္စည်းအသစ်ထည့်မည်</h3>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="product-form" onsubmit="saveProduct(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="prod-id">
+        <input type="hidden" id="prod-from-pos" value="0">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Sr. / Code *</label>
+            <input type="text" id="prod-code" required placeholder="22" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">အမျိုးအစား</label>
+            <input type="text" id="prod-category" placeholder="ကုန်မျိုးစုံ" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">အမျိုးအမည် (ပစ္စည်းအမည်) *</label>
+          <input type="text" id="prod-name" required placeholder="ဥပမာ - Lux" class="w-full px-3 py-2 border rounded-lg">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ဝယ်ရင်းဈေး (Ks) *</label>
+            <input type="number" id="prod-buy" required min="0" placeholder="1580" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">လက်ကျန် Stock *</label>
+            <input type="number" id="prod-stock" required min="0" placeholder="10" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 bg-slate-100 rounded-lg text-slate-700">မလုပ်တော့ပါ</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECEIPT / VOUCHER ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden my-auto">
+      
+      <div id="receipt-printable" class="p-6 bg-white text-slate-800 text-sm">
+        <div class="text-center border-b border-dashed border-slate-300 pb-3 mb-3 space-y-1">
+          <h2 class="font-bold text-lg text-slate-900">Ko Khant ကုန်မျိုးစုံဖြန့်ချီရေး</h2>
+          <p class="text-xs text-slate-600">ပေါင်းနားရပ်ကွက်၊ စလင်းမြို့</p>
+          <p class="text-xs text-slate-700 font-medium flex items-center justify-center gap-1">
+            <svg class="w-3.5 h-3.5 text-indigo-600 inline-block shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+            </svg>
+            <span>09-982244473, 09-789789810</span>
+          </p>
+        </div>
+
+        <div class="text-xs space-y-1 mb-3 border-b border-dashed border-slate-300 pb-3">
+          <div class="flex justify-between">
+            <span class="text-slate-500">ဘောက်ချာ:</span>
+            <span id="rec-no" class="font-semibold"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">နေ့စွဲ:</span>
+            <span id="rec-date"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">ဝယ်သူ:</span>
+            <span id="rec-customer"></span>
+          </div>
+        </div>
+
+        <table class="w-full text-xs mb-3">
+          <thead>
+            <tr class="border-b border-slate-300 text-slate-500">
+              <th class="text-left py-1">ပစ္စည်း</th>
+              <th class="text-center py-1">ခု</th>
+              <th class="text-right py-1">သင့်ငွေ</th>
+            </tr>
+          </thead>
+          <tbody id="rec-items" class="divide-y divide-slate-100"></tbody>
+        </table>
+
+        <div class="border-t border-dashed border-slate-300 pt-2 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">စုစုပေါင်း:</span>
+            <span id="rec-subtotal"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">လျှော့ဈေး:</span>
+            <span id="rec-discount"></span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-200">
+            <span>ပေးချေငွေ:</span>
+            <span id="rec-total"></span>
+          </div>
+        </div>
+
+        <p id="rec-note" class="text-[11px] text-slate-500 mt-3 italic hidden"></p>
+
+        <div class="text-center mt-4 pt-3 border-t border-dashed border-slate-300 text-xs text-slate-500">
+          ဝယ်ယူအားပေးမှုကို ကျေးဇူးတင်ပါသည် 🙏
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t flex gap-2 no-print">
+        <button onclick="window.print()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold">
+          🖨️ Print ထုတ်မည်
+        </button>
+        <button onclick="downloadReceiptImage()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">
+          🖼️ ပုံအဖြစ် Save မည်
+        </button>
+        <button onclick="closeReceiptModal()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold">
+          ပိတ်မည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm hidden z-50"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwUEhDwUf8OjVk9cfNN5g_2MP25gTiQhwgIfRYz3dvY02GGdBWct3nSE4jmGbi3TmUl8Q/exec';
+
+    const getTodayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const getThisMonthStr = () => getTodayStr().slice(0, 7);
+
+    const INITIAL_STOCK = [
+      { id: '1',  code: '1',  name: 'Lux',            category: 'ကုန်မျိုးစုံ', buyPrice: 1580,  stock: 144 },
+      { id: '2',  code: '2',  name: 'Lifebouy',       category: 'ကုန်မျိုးစုံ', buyPrice: 1530,  stock: 0   },
+      { id: '3',  code: '3',  name: 'HC',             category: 'ကုန်မျိုးစုံ', buyPrice: 3800,  stock: 52  },
+      { id: '4',  code: '4',  name: 'Kleen',          category: 'ကုန်မျိုးစုံ', buyPrice: 5450,  stock: 1   },
+      { id: '5',  code: '5',  name: 'HP',             category: 'ကုန်မျိုးစုံ', buyPrice: 7500,  stock: 15  },
+      { id: '6',  code: '6',  name: 'Gel',            category: 'ကုန်မျိုးစုံ', buyPrice: 8000,  stock: 4   },
+      { id: '7',  code: '7',  name: 'မီးခြစ်သေး',       category: 'ကုန်မျိုးစုံ', buyPrice: 15800, stock: 20  },
+      { id: '8',  code: '8',  name: 'Baemran',        category: 'ကုန်မျိုးစုံ', buyPrice: 15000, stock: 5   },
+      { id: '9',  code: '9',  name: 'ကတ်တွဲ',         category: 'ကုန်မျိုးစုံ', buyPrice: 4800,  stock: 15  },
+      { id: '10', code: '10', name: 'စုစည်းကိတ်',      category: 'ကုန်မျိုးစုံ', buyPrice: 8300,  stock: 1   },
+      { id: '11', code: '11', name: 'QQ ငါး',         category: 'ကုန်မျိုးစုံ', buyPrice: 13200, stock: 29  },
+      { id: '12', code: '12', name: 'အသားပြားကော်နီ',  category: 'ကုန်မျိုးစုံ', buyPrice: 17400, stock: 13  },
+      { id: '13', code: '13', name: 'ဝဥကော်ဘူး',      category: 'ကုန်မျိုးစုံ', buyPrice: 17400, stock: 5   },
+      { id: '14', code: '14', name: 'ငုံးဥရေပုံး',      category: 'ကုန်မျိုးစုံ', buyPrice: 15700, stock: 40  },
+      { id: '15', code: '15', name: 'Jelly Berry',    category: 'ကုန်မျိုးစုံ', buyPrice: 11200, stock: 25  },
+      { id: '16', code: '16', name: 'ဘဲလည်ရှည်',      category: 'ကုန်မျိုးစုံ', buyPrice: 27000, stock: 3   },
+      { id: '17', code: '17', name: 'Marshmallow',    category: 'ကုန်မျိုးစုံ', buyPrice: 18500, stock: 2   },
+      { id: '18', code: '18', name: 'ပိုးတီဂျယ်လီ',    category: 'ကုန်မျိုးစုံ', buyPrice: 9700,  stock: 29  },
+      { id: '19', code: '19', name: 'Soft Candy',     category: 'ကုန်မျိုးစုံ', buyPrice: 9000,  stock: 1   },
+      { id: '20', code: '20', name: 'Mevious',        category: 'ကုန်မျိုးစုံ', buyPrice: 88000, stock: 8   },
+      { id: '21', code: '21', name: 'Napoli',         category: 'ကုန်မျိုးစုံ', buyPrice: 22000, stock: 1   },
+    ];
+
+    let sheetUrl = localStorage.getItem('kokhant_sheet_url') || DEFAULT_SHEET_URL;
+    let products = JSON.parse(localStorage.getItem('kokhant_pos_products')) || INITIAL_STOCK.map(p => ({ ...p }));
+    let sales = JSON.parse(localStorage.getItem('kokhant_pos_sales')) || [];
+    let salesFilterMode = 'all';
+    let currentTab = 'pos';
+    let isSyncing = false;
+
+    let invoiceRows = [{ rowId: 1, productId: '', qty: 1, price: '' }];
+    let nextRowId = 2;
+
+    function saveLocalData() {
+      localStorage.setItem('kokhant_pos_products', JSON.stringify(products));
+      localStorage.setItem('kokhant_pos_sales', JSON.stringify(sales));
+    }
+
+    function formatKs(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' Ks';
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 px-4 py-2.5 rounded-xl shadow-lg text-sm z-50 text-white ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    // ==================== GOOGLE SHEET SYNC ENGINE ====================
+    function updateSyncBadge(stateText = null, isConnected = Boolean(sheetUrl)) {
+      const badge = document.getElementById('sync-status-badge');
+      const syncBtn = document.getElementById('btn-manual-sync');
+      if (!sheetUrl) {
+        badge.textContent = '● Demo Mode (Offline)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200';
+        syncBtn.classList.add('hidden');
+        return;
+      }
+      syncBtn.classList.remove('hidden');
+      if (stateText) {
+        badge.textContent = stateText;
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-100';
+      } else if (isConnected) {
+        badge.textContent = '● Google Sheet ချိတ်ပြီး (Live Sync)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/25 text-emerald-200';
+      } else {
+        badge.textContent = '● Sync မအောင်မြင်ပါ';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/30 text-rose-100';
+      }
+    }
+
+    async function syncWithGoogleSheet(showNotify = false) {
+      if (!sheetUrl || isSyncing) return;
+      isSyncing = true;
+      updateSyncBadge('↻ Syncing...');
+      try {
+        const res = await fetch(`${sheetUrl}?action=getAll&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          products = data.products || [];
+          sales = data.sales || [];
+          saveLocalData();
+          refreshActiveViewWithoutLosingFocus();
+          updateSyncBadge(null, true);
+          if (showNotify) showToast('Google Sheet မှ နောက်ဆုံးစာရင်းများ ရယူပြီးပါပြီ!');
+        } else {
+          updateSyncBadge(null, false);
+          if (showNotify) showToast(data.message || 'Sync Error', true);
+        }
+      } catch (err) {
+        updateSyncBadge(null, false);
+        if (showNotify) showToast('Google Sheet နှင့် ချိတ်ဆက်မရပါ (Internet စစ်ပါ)', true);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function postToSheet(action, payload) {
+      const res = await fetch(sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      return await res.json();
+    }
+
+    function refreshActiveViewWithoutLosingFocus() {
+      document.getElementById('inv-voucher-no').value = getNextVoucherNo();
+      updateInvoiceCategoryFilter();
+      if (currentTab === 'pos') {
+        invoiceRows.forEach(row => {
+          const prod = products.find(p => p.id === row.productId);
+          const badgeEl = document.getElementById(`stock-badge-${row.rowId}`);
+          if (badgeEl) badgeEl.innerHTML = getStockBadgeHtml(prod);
+          const selEl = document.getElementById(`row-select-${row.rowId}`);
+          if (selEl && document.activeElement !== selEl) {
+            selEl.innerHTML = buildProductOptionsHtml(row.productId);
+          }
+        });
+      } else if (currentTab === 'stock') {
+        renderStockTable();
+      } else if (currentTab === 'sales') {
+        renderSalesReport();
+      }
+    }
+
+    setInterval(() => {
+      if (sheetUrl && !document.hidden) {
+        syncWithGoogleSheet(false);
+      }
+    }, 15000);
+
+    function openSettingsModal() {
+      document.getElementById('sheet-url-input').value = sheetUrl;
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function saveSheetSettings(e) {
+      e.preventDefault();
+      const url = document.getElementById('sheet-url-input').value.trim();
+      if (!url) return;
+      sheetUrl = url;
+      localStorage.setItem('kokhant_sheet_url', url);
+      closeSettingsModal();
+      await syncWithGoogleSheet(true);
+    }
+
+    async function resetToDefaultUrl() {
+      sheetUrl = DEFAULT_SHEET_URL;
+      document.getElementById('sheet-url-input').value = DEFAULT_SHEET_URL;
+      localStorage.setItem('kokhant_sheet_url', DEFAULT_SHEET_URL);
+      closeSettingsModal();
+      await syncWithGoogleSheet(true);
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['pos', 'stock', 'sales'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600';
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).className = 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-indigo-700 shadow';
+
+      if (tab === 'pos') initInvoiceHeader();
+      if (tab === 'stock') renderStockTable();
+      if (tab === 'sales') renderSalesReport();
+    }
+
+    // ==================== 1. FULL SCREEN INVOICE POS ====================
+    function getNextVoucherNo() {
+      let maxNum = 0;
+      sales.forEach(s => {
+        const n = parseInt(String(s.voucherNo).replace('V-', ''), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      return 'V-' + String(maxNum + 1).padStart(4, '0');
+    }
+
+    function initInvoiceHeader() {
+      document.getElementById('inv-voucher-no').value = getNextVoucherNo();
+      if (!document.getElementById('inv-date').value) {
+        document.getElementById('inv-date').value = getTodayStr();
+      }
+      updateInvoiceCategoryFilter();
+      renderInvoiceRows();
+    }
+
+    function updateInvoiceCategoryFilter() {
+      const sel = document.getElementById('inv-cat-filter');
+      const current = sel.value;
+      const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+      sel.innerHTML = '<option value="ALL">အမျိုးအစားအားလုံး</option>' +
+        cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (cats.includes(current)) sel.value = current;
+    }
+
+    function addInvoiceRow(preselectProductId = '') {
+      invoiceRows.push({ rowId: nextRowId++, productId: preselectProductId, qty: 1, price: '' });
+      renderInvoiceRows();
+    }
+
+    function removeInvoiceRow(rowId) {
+      if (invoiceRows.length === 1) {
+        invoiceRows[0] = { rowId: nextRowId++, productId: '', qty: 1, price: '' };
+      } else {
+        invoiceRows = invoiceRows.filter(r => r.rowId !== rowId);
+      }
+      renderInvoiceRows();
+    }
+
+    function onSelectInvoiceProduct(rowId, productId) {
+      const row = invoiceRows.find(r => r.rowId === rowId);
+      if (!row) return;
+      row.productId = productId;
+      if (productId && (!row.qty || row.qty <= 0)) row.qty = 1;
+      if (!productId) row.price = '';
+      renderInvoiceRows();
+    }
+
+    function onUpdateRowField(rowId, field, value) {
+      const row = invoiceRows.find(r => r.rowId === rowId);
+      if (!row) return;
+      row[field] = value === '' ? '' : Math.max(0, Number(value) || 0);
+
+      const lineTotalEl = document.getElementById(`row-total-${rowId}`);
+      if (lineTotalEl) {
+        lineTotalEl.textContent = formatKs((Number(row.qty) || 0) * (Number(row.price) || 0));
+      }
+      updateInvoiceTotals();
+    }
+
+    function buildProductOptionsHtml(selectedId) {
+      const catFilter = document.getElementById('inv-cat-filter').value;
+      const filtered = products.filter(p => catFilter === 'ALL' || p.category === catFilter || p.id === selectedId);
+
+      const groups = {};
+      filtered.forEach(p => {
+        const cat = p.category || 'ကုန်မျိုးစုံ';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(p);
+      });
+
+      let html = '<option value="">-- ပစ္စည်းရွေးချယ်ပါ --</option>';
+      Object.keys(groups).forEach(cat => {
+        html += `<optgroup label="${cat}">`;
+        groups[cat].forEach(p => {
+          const disabled = p.stock <= 0 ? 'disabled' : '';
+          const stockText = p.stock <= 0 ? '(ကုန်ပြီ)' : `(လက်ကျန်: ${p.stock})`;
+          const selected = p.id === selectedId ? 'selected' : '';
+          html += `<option value="${p.id}" ${selected} ${disabled}>${p.code}. ${p.name} ${stockText}</option>`;
+        });
+        html += '</optgroup>';
+      });
+      return html;
+    }
+
+    function getStockBadgeHtml(prod) {
+      if (!prod) return '<span class="text-slate-400">-</span>';
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${prod.stock <= 0 ? 'bg-rose-100 text-rose-700' : prod.stock <= 5 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${prod.stock <= 0 ? 'ကုန်ပြီ' : prod.stock}
+              </span>`;
+    }
+
+    function renderInvoiceRows() {
+      const tbody = document.getElementById('invoice-rows-body');
+      tbody.innerHTML = invoiceRows.map((row, idx) => {
+        const prod = products.find(p => p.id === row.productId);
+        const lineTotal = (Number(row.qty) || 0) * (Number(row.price) || 0);
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="p-3 text-center font-medium text-slate-500">${idx + 1}</td>
+            <td class="p-3">
+              <select id="row-select-${row.rowId}" onchange="onSelectInvoiceProduct(${row.rowId}, this.value)"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                ${buildProductOptionsHtml(row.productId)}
+              </select>
+            </td>
+            <td id="stock-badge-${row.rowId}" class="p-3 text-center">${getStockBadgeHtml(prod)}</td>
+            <td class="p-3">
+              <input type="number" min="1" value="${row.qty}"
+                oninput="onUpdateRowField(${row.rowId}, 'qty', this.value)"
+                class="w-full text-center px-2 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </td>
+            <td class="p-3">
+              <input type="number" min="0" value="${row.price}" placeholder="ရောင်းဈေးထည့်ပါ"
+                oninput="onUpdateRowField(${row.rowId}, 'price', this.value)"
+                class="w-full text-right px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </td>
+            <td id="row-total-${row.rowId}" class="p-3 text-right font-bold text-slate-800">${formatKs(lineTotal)}</td>
+            <td class="p-3 text-center">
+              <button onclick="removeInvoiceRow(${row.rowId})" title="ဖျက်မည်" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateInvoiceTotals();
+    }
+
+    function updateInvoiceTotals() {
+      const subtotal = invoiceRows.reduce((sum, r) => sum + ((Number(r.qty) || 0) * (Number(r.price) || 0)), 0);
+      const discount = Math.max(0, Number(document.getElementById('inv-discount').value) || 0);
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('inv-subtotal').textContent = formatKs(subtotal);
+      document.getElementById('inv-total').textContent = formatKs(total);
+    }
+
+    function resetInvoice() {
+      invoiceRows = [{ rowId: nextRowId++, productId: '', qty: 1, price: '' }];
+      document.getElementById('inv-customer').value = '';
+      document.getElementById('inv-discount').value = 0;
+      document.getElementById('inv-note').value = '';
+      document.getElementById('inv-date').value = getTodayStr();
+      initInvoiceHeader();
+    }
+
+    async function checkoutInvoice() {
+      const validRows = invoiceRows.filter(r => r.productId && Number(r.qty) > 0);
+      if (validRows.length === 0) {
+        showToast('အနည်းဆုံး ပစ္စည်းတစ်ခု ရွေးချယ်ပေးပါ!', true);
+        return;
+      }
+
+      for (const r of validRows) {
+        if (r.price === '' || Number(r.price) <= 0) {
+          const prod = products.find(p => p.id === r.productId);
+          showToast(`"${prod ? prod.name : 'ပစ္စည်း'}" အတွက် ရောင်းဈေး ထည့်သွင်းပေးပါ!`, true);
+          return;
+        }
+      }
+
+      const neededByProduct = {};
+      for (const r of validRows) {
+        neededByProduct[r.productId] = (neededByProduct[r.productId] || 0) + Number(r.qty);
+      }
+
+      for (const pid of Object.keys(neededByProduct)) {
+        const prod = products.find(p => p.id === pid);
+        if (!prod) return showToast('ပစ္စည်းရှာမတွေ့ပါ!', true);
+        if (prod.stock < neededByProduct[pid]) {
+          return showToast(`"${prod.name}" လက်ကျန် (${prod.stock} ခု) မလောက်ပါ!`, true);
+        }
+      }
+
+      let subtotal = 0;
+      let totalBuyCost = 0;
+      const items = validRows.map(r => {
+        const prod = products.find(p => p.id === r.productId);
+        const qty = Number(r.qty);
+        const price = Number(r.price);
+        subtotal += qty * price;
+        totalBuyCost += qty * prod.buyPrice;
+        return { productId: prod.id, name: prod.name, qty, price, buyPrice: prod.buyPrice };
+      });
+
+      const discount = Math.max(0, Number(document.getElementById('inv-discount').value) || 0);
+      const netTotal = Math.max(0, subtotal - discount);
+      const profit = netTotal - totalBuyCost;
+      const isoDate = document.getElementById('inv-date').value || getTodayStr();
+      const isoMonth = isoDate.slice(0, 7);
+      const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      const salePayload = {
+        voucherNo: document.getElementById('inv-voucher-no').value,
+        isoDate,
+        isoMonth,
+        displayDate: `${isoDate} (${nowTime})`,
+        customer: document.getElementById('inv-customer').value.trim() || 'Walk-in Customer',
+        note: document.getElementById('inv-note').value.trim(),
+        itemsSummary: items.map(i => `${i.name} × ${i.qty}`).join(', '),
+        items,
+        subtotal,
+        discount,
+        netTotal,
+        profit
+      };
+
+      if (sheetUrl) {
+        const btn = document.getElementById('btn-checkout');
+        btn.disabled = true;
+        btn.textContent = '⏳ Google Sheet သို့ သိမ်းဆည်းနေပါသည်...';
+        try {
+          const resp = await postToSheet('checkoutSale', salePayload);
+          if (resp.status === 'ok') {
+            products = resp.products;
+            sales = resp.sales;
+            saveLocalData();
+            showToast(`ဘောက်ချာ ${resp.sale.voucherNo} ရောင်းချပြီး Google Sheet တွင် သိမ်းပြီးပါပြီ!`);
+            resetInvoice();
+            openReceiptModal(resp.sale);
+          } else {
+            showToast(resp.message || 'အရောင်းသိမ်းမရပါ', true);
+            syncWithGoogleSheet(false);
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်!', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✅ အရောင်းအတည်ပြုမည် & ဘောက်ချာထုတ်မည်';
+        }
+        return;
+      }
+
+      for (const pid of Object.keys(neededByProduct)) {
+        const prod = products.find(p => p.id === pid);
+        prod.stock -= neededByProduct[pid];
+      }
+      sales.unshift(salePayload);
+      saveLocalData();
+      showToast(`ဘောက်ချာ ${salePayload.voucherNo} ရောင်းချပြီး Stock တန်ဖိုးနုတ်ပြီးပါပြီ!`);
+      resetInvoice();
+      openReceiptModal(salePayload);
+    }
+
+    // ==================== 2. STOCK MANAGEMENT ====================
+    function renderStockTable() {
+      let totalStockCost = 0;
+      const tbody = document.getElementById('stock-table-body');
+
+      tbody.innerHTML = products.map(p => {
+        const stockVal = p.stock * p.buyPrice;
+        totalStockCost += stockVal;
+        const low = p.stock > 0 && p.stock <= 5;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 text-center font-mono text-xs text-slate-500">${p.code}</td>
+            <td class="p-3 font-medium text-slate-800">${p.name}</td>
+            <td class="p-3 text-slate-500">${p.category || '-'}</td>
+            <td class="p-3 text-right font-medium text-slate-700">${formatKs(p.buyPrice)}</td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock <= 0 ? 'bg-rose-100 text-rose-700' : low ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${p.stock <= 0 ? '-' : p.stock}
+              </span>
+            </td>
+            <td class="p-3 text-right font-bold text-indigo-700">${stockVal === 0 ? '-' : formatKs(stockVal)}</td>
+            <td class="p-3 text-right space-x-2">
+              <button onclick="openProductModal('${p.id}')" class="text-indigo-600 hover:underline text-xs font-semibold">ပြင်မည်</button>
+              <button onclick="deleteProduct('${p.id}')" class="text-rose-600 hover:underline text-xs font-semibold">ဖျက်မည်</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('stock-page-cost-val').textContent = formatKs(totalStockCost);
+    }
+
+    function openProductModal(id = null, fromPos = false) {
+      const modal = document.getElementById('product-modal');
+      document.getElementById('product-form').reset();
+      document.getElementById('prod-from-pos').value = fromPos ? '1' : '0';
+
+      if (id) {
+        const p = products.find(x => x.id === id);
+        document.getElementById('product-modal-title').textContent = 'ပစ္စည်းအချက်အလက်ပြင်မည်';
+        document.getElementById('prod-id').value = p.id;
+        document.getElementById('prod-code').value = p.code;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-category').value = p.category || 'ကုန်မျိုးစုံ';
+        document.getElementById('prod-buy').value = p.buyPrice;
+        document.getElementById('prod-stock').value = p.stock;
+      } else {
+        document.getElementById('product-modal-title').textContent = 'ပစ္စည်းအသစ်ထည့်မည်';
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-code').value = String(products.length + 1);
+        document.getElementById('prod-category').value = 'ကုန်မျိုးစုံ';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const fromPos = document.getElementById('prod-from-pos').value === '1';
+      const newId = id || Date.now().toString();
+
+      const data = {
+        id: newId,
+        code: document.getElementById('prod-code').value.trim(),
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-category').value.trim() || 'ကုန်မျိုးစုံ',
+        buyPrice: Number(document.getElementById('prod-buy').value),
+        stock: Number(document.getElementById('prod-stock').value),
+      };
+
+      if (sheetUrl) {
+        showToast('Google Sheet သို့ သိမ်းဆည်းနေပါသည်...');
+        try {
+          const resp = await postToSheet('saveProduct', data);
+          if (resp.status === 'ok') {
+            products = resp.products;
+            sales = resp.sales;
+            saveLocalData();
+            showToast('Google Sheet တွင် သိမ်းဆည်းပြီးပါပြီ');
+          } else {
+            return showToast(resp.message || 'Error', true);
+          }
+        } catch (err) {
+          return showToast('Google Sheet ချိတ်ဆက်မရပါ', true);
+        }
+      } else {
+        if (id) {
+          const idx = products.findIndex(p => p.id === id);
+          products[idx] = data;
+          showToast('ပစ္စည်းအချက်အလက် ပြင်ဆင်ပြီးပါပြီ');
+        } else {
+          products.push(data);
+          showToast('ပစ္စည်းအသစ် ထည့်သွင်းပြီးပါပြီ');
+        }
+        saveLocalData();
+      }
+
+      closeProductModal();
+      renderStockTable();
+
+      if (fromPos) {
+        updateInvoiceCategoryFilter();
+        const emptyRow = invoiceRows.find(r => !r.productId);
+        if (emptyRow) {
+          emptyRow.productId = newId;
+          emptyRow.qty = 1;
+          emptyRow.price = '';
+          renderInvoiceRows();
+        } else {
+          addInvoiceRow(newId);
+        }
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('ဒီပစ္စည်းကို ဖျက်မှာသေချာပါသလား?')) return;
+      if (sheetUrl) {
+        try {
+          const resp = await postToSheet('deleteProduct', { id });
+          if (resp.status === 'ok') {
+            products = resp.products;
+            saveLocalData();
+            renderStockTable();
+            showToast('Google Sheet မှ ဖျက်ပြီးပါပြီ');
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မရပါ', true);
+        }
+        return;
+      }
+      products = products.filter(p => p.id !== id);
+      saveLocalData();
+      renderStockTable();
+      showToast('ဖျက်ပြီးပါပြီ');
+    }
+
+    // ==================== 3. SALES REPORT, HISTORY & DELETE ====================
+    function setSalesFilter(mode) {
+      salesFilterMode = mode;
+      ['daily', 'monthly', 'all'].forEach(m => {
+        const btn = document.getElementById(`filter-${m}`);
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-md font-medium bg-white text-indigo-700 shadow transition'
+          : 'px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+      renderSalesReport();
+    }
+
+    async function deleteSale(index) {
+      const sale = sales[index];
+      if (!sale) return;
+
+      if (!confirm(`ဘောက်ချာ ${sale.voucherNo} ကို ဖျက်မှာသေချာပါသလား?\n\nဖျက်လိုက်ပါက ပါဝင်သောပစ္စည်းများ Stock ထဲသို့ အလိုအလျောက် ပြန်ပေါင်းသွားပါမည်။`)) {
+        return;
+      }
+
+      if (sheetUrl) {
+        showToast('ဖျက်ပြီး Stock ပြန်ပေါင်းနေပါသည်...');
+        try {
+          const resp = await postToSheet('deleteSale', { voucherNo: sale.voucherNo });
+          if (resp.status === 'ok') {
+            products = resp.products;
+            sales = resp.sales;
+            saveLocalData();
+            renderSalesReport();
+            showToast(`ဘောက်ချာ ${sale.voucherNo} ကိုဖျက်ပြီး Google Sheet တွင် Stock ပြန်ပေါင်းပြီးပါပြီ!`);
+          } else {
+            showToast(resp.message || 'ဖျက်မရပါ', true);
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မရပါ', true);
+        }
+        return;
+      }
+
+      let restoredItemsCount = 0;
+      sale.items.forEach(item => {
+        const prod = products.find(p => p.id === item.productId) || products.find(p => p.name === item.name);
+        if (prod) {
+          prod.stock += Number(item.qty);
+          restoredItemsCount += Number(item.qty);
+        }
+      });
+
+      sales.splice(index, 1);
+      saveLocalData();
+      renderSalesReport();
+      showToast(`ဘောက်ချာ ${sale.voucherNo} ကိုဖျက်ပြီး Stock (${restoredItemsCount} ခု) ပြန်ပေါင်းပြီးပါပြီ!`);
+    }
+
+    function renderSalesReport() {
+      const dailyInput = document.getElementById('report-daily-date');
+      const monthInput = document.getElementById('report-monthly-month');
+      if (!dailyInput.value) dailyInput.value = getTodayStr();
+      if (!monthInput.value) monthInput.value = getThisMonthStr();
+
+      const selectedDay = dailyInput.value;
+      const selectedMonth = monthInput.value;
+
+      const stockCostVal = products.reduce((sum, p) => sum + (p.stock * p.buyPrice), 0);
+      const stockTotalQty = products.reduce((sum, p) => sum + p.stock, 0);
+      document.getElementById('stat-stock-cost-value').textContent = formatKs(stockCostVal);
+      document.getElementById('stat-stock-total-qty').textContent = `${stockTotalQty} ခု`;
+
+      const dailySales = sales.filter(s => s.isoDate === selectedDay);
+      const dailyRev = dailySales.reduce((sum, s) => sum + s.netTotal, 0);
+      const dailyProfit = dailySales.reduce((sum, s) => sum + (s.profit || 0), 0);
+      document.getElementById('stat-daily-revenue').textContent = formatKs(dailyRev);
+      document.getElementById('stat-daily-profit').textContent = formatKs(dailyProfit);
+      document.getElementById('stat-daily-count').textContent = `${dailySales.length} ခု`;
+
+      const monthlySales = sales.filter(s => s.isoMonth === selectedMonth);
+      const monthlyRev = monthlySales.reduce((sum, s) => sum + s.netTotal, 0);
+      const monthlyProfit = monthlySales.reduce((sum, s) => sum + (s.profit || 0), 0);
+      document.getElementById('stat-monthly-revenue').textContent = formatKs(monthlyRev);
+      document.getElementById('stat-monthly-profit').textContent = formatKs(monthlyProfit);
+      document.getElementById('stat-monthly-count').textContent = `${monthlySales.length} ခု`;
+
+      let list = sales;
+      if (salesFilterMode === 'daily') list = dailySales;
+      if (salesFilterMode === 'monthly') list = monthlySales;
+
+      const tbody = document.getElementById('sales-table-body');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">ရွေးချယ်ထားသော အချိန်အပိုင်းအတွင်း အရောင်းမှတ်တမ်း မရှိသေးပါ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const origIdx = sales.indexOf(s);
+        const itemsBadges = (s.items && s.items.length)
+          ? s.items.map(i => `<span class="inline-block bg-indigo-50 text-indigo-800 border border-indigo-100 text-xs px-2 py-0.5 rounded-md mr-1 mb-1">${i.name} × ${i.qty}</span>`).join('')
+          : `<span class="text-xs text-slate-600">${s.itemsSummary || '-'}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${s.voucherNo}</td>
+            <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${s.displayDate}</td>
+            <td class="p-3 whitespace-nowrap">${s.customer}</td>
+            <td class="p-3 min-w-[200px]">${itemsBadges}</td>
+            <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap">${formatKs(s.netTotal)}</td>
+            <td class="p-3 text-right font-semibold text-emerald-600 whitespace-nowrap">${formatKs(s.profit || 0)}</td>
+            <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="openReceiptModal(sales[${origIdx}])" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">
+                ဘောက်ချာ
+              </button>
+              <button onclick="deleteSale(${origIdx})" class="px-2.5 py-1 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-xs font-semibold">
+                🗑️ ဖျက်မည်
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 4. RECEIPT MODAL ====================
+    function openReceiptModal(sale) {
+      document.getElementById('rec-no').textContent = sale.voucherNo;
+      document.getElementById('rec-date').textContent = sale.displayDate;
+      document.getElementById('rec-customer').textContent = sale.customer;
+      document.getElementById('rec-subtotal').textContent = formatKs(sale.subtotal);
+      document.getElementById('rec-discount').textContent = '-' + formatKs(sale.discount);
+      document.getElementById('rec-total').textContent = formatKs(sale.netTotal);
+
+      const noteEl = document.getElementById('rec-note');
+      if (sale.note) {
+        noteEl.textContent = 'မှတ်ချက်: ' + sale.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      document.getElementById('rec-items').innerHTML = sale.items.map(i => `
+        <tr>
+          <td class="py-1.5 pr-2">${i.name}<br><span class="text-[10px] text-slate-400">@ ${formatKs(i.price)}</span></td>
+          <td class="py-1.5 text-center">${i.qty}</td>
+          <td class="py-1.5 text-right font-medium">${formatKs(i.price * i.qty)}</td>
+        </tr>
+      `).join('');
+
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadReceiptImage() {
+      const element = document.getElementById('receipt-printable');
+      const voucherNo = document.getElementById('rec-no').textContent;
+      html2canvas(element, { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Voucher-${voucherNo}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('ဘောက်ချာပုံ Save ပြီးပါပြီ!');
+      });
+    }
+
+    // Init App
+    initInvoiceHeader();
+    updateSyncBadge();
+    if (sheetUrl) {
+      syncWithGoogleSheet(false);
+    }
+  </script>
+</body>
+</html>
