@@ -45,9 +45,8 @@
           </div>
         </div>
 
-        <!-- Mobile Quick Action Buttons -->
         <div class="flex items-center gap-1.5 shrink-0 lg:hidden">
-          <button onclick="toggleFitMode()" id="btn-fit-mobile" class="px-2.5 py-1.5 rounded-lg text-xs font-bold shadow transition">
+          <button onclick="toggleFitMode()" id="btn-fit-mobile" class="px-2.5 py-1.5 rounded-lg text-xs shadow transition">
             📱 Fit
           </button>
           <button onclick="syncWithGoogleSheet(true)" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow">
@@ -60,28 +59,29 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <!-- Navigation Tabs (Fits cleanly on Mobile & Desktop) -->
-        <nav class="grid grid-cols-4 lg:flex w-full lg:w-auto bg-indigo-800/70 p-1 rounded-xl gap-1">
-          <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition bg-white text-indigo-700 shadow text-center">
-            🧾 Invoice
+        <nav class="grid grid-cols-5 lg:flex w-full lg:w-auto bg-indigo-800/70 p-1 rounded-xl gap-1">
+          <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition bg-white text-indigo-700 shadow flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span>🧾</span><span>Invoice</span>
           </button>
-          <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 text-center">
-            📦 Stock
+          <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 relative">
+            <span>📋</span><span>Order <span id="pending-order-badge" class="hidden bg-amber-400 text-slate-900 text-[9px] sm:text-[10px] font-bold px-1.5 rounded-full">0</span></span>
           </button>
-          <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 text-center">
-            💸 စရိတ်
+          <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span>📦</span><span>Stock</span>
           </button>
-          <button onclick="switchTab('sales')" id="tab-sales" class="tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 text-center">
-            📊 မှတ်တမ်း
+          <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span>💸</span><span>စရိတ်</span>
+          </button>
+          <button onclick="switchTab('sales')" id="tab-sales" class="tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+            <span>📊</span><span>မှတ်တမ်း</span>
           </button>
         </nav>
 
-        <!-- Desktop Action Buttons -->
         <div class="hidden lg:flex items-center gap-2 shrink-0">
-          <button onclick="toggleFitMode()" id="btn-fit-desktop" title="ဖုန်းမျက်နှာပြင်နှင့် အံဝင်ခွင်ကျကြည့်ရန်" class="px-3 py-2 rounded-xl text-xs font-bold shadow transition">
+          <button onclick="toggleFitMode()" id="btn-fit-desktop" class="px-3 py-2 rounded-xl text-xs shadow transition">
             📱 Fit
           </button>
-          <button onclick="syncWithGoogleSheet(true)" id="btn-manual-sync" title="Google Sheet နှင့် Sync လုပ်မည်" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow">
+          <button onclick="syncWithGoogleSheet(true)" id="btn-manual-sync" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow">
             🔄 Sync
           </button>
           <button onclick="openSettingsModal()" class="px-3 py-2 bg-indigo-800 hover:bg-indigo-900 text-indigo-100 rounded-xl text-xs font-semibold border border-indigo-500/40">
@@ -95,14 +95,14 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto p-2.5 sm:p-4">
 
-    <!-- ==================== 1. FULL SCREEN INVOICE POS TAB ==================== -->
+    <!-- ==================== 1. INVOICE / ORDER BUILDER ==================== -->
     <section id="view-pos" class="space-y-3 sm:space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         
         <div class="p-3.5 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-xl font-bold text-slate-800">🧾 အရောင်းဘောက်ချာ (Sales Invoice)</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">ပစ္စည်းရွေးချယ်ပြီး အရေအတွက်နှင့် ရောင်းဈေးထည့်ပါ</p>
+            <h2 class="text-base sm:text-xl font-bold text-slate-800">🧾 အရောင်းဘောက်ချာ / Order တင်ရန်</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">တိုက်ရိုက်ရောင်းနိုင်သလို Order အနေနဲ့သိမ်းပြီး နောက်မှ Accept လုပ်နိုင်ပါသည်</p>
           </div>
           <div class="flex flex-wrap gap-2 w-full sm:w-auto">
             <button onclick="openProductModal(null, true)" class="flex-1 sm:flex-initial px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm text-center">
@@ -121,7 +121,7 @@
               <input type="text" id="inv-voucher-no" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-mono font-bold text-indigo-700">
             </div>
             <div class="sm:hidden">
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">အရောင်းနေ့စွဲ</label>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">နေ့စွဲ</label>
               <input type="date" id="inv-date-mobile" onchange="syncInvDate(this.value)" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
           </div>
@@ -130,7 +130,7 @@
             <input type="text" id="inv-customer" placeholder="Walk-in Customer (သို့) ဝယ်သူအမည်" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div class="hidden sm:block">
-            <label class="block text-xs font-medium text-slate-600 mb-1">အရောင်းနေ့စွဲ</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">နေ့စွဲ</label>
             <input type="date" id="inv-date" onchange="syncInvDate(this.value)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
@@ -147,10 +147,8 @@
           </button>
         </div>
 
-        <!-- Invoice Items Container (Auto switches between Fit Card View and Desktop Table) -->
         <div class="p-3.5 sm:p-5">
           <div id="invoice-items-container"></div>
-
           <div class="mt-3">
             <button onclick="addInvoiceRow()" class="w-full py-2.5 border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-500 hover:text-indigo-600 rounded-xl text-xs sm:text-sm font-semibold transition">
               + ပစ္စည်းတစ်ကြောင်း အသစ်ထပ်ထည့်မယ်
@@ -160,8 +158,8 @@
 
         <div class="p-3.5 sm:p-5 bg-slate-50 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-end">
           <div class="md:col-span-7">
-            <label class="block text-xs font-medium text-slate-600 mb-1">မှတ်ချက် (Note)</label>
-            <textarea id="inv-note" rows="2" placeholder="ဥပမာ - ငွေရှင်းပြီး / KBZPay ဖြင့်ပေးချေသည်" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <label class="block text-xs font-medium text-slate-600 mb-1">မှတ်ချက် (Note / ပို့ရမည့်လိပ်စာ)</label>
+            <textarea id="inv-note" rows="2" placeholder="ဥပမာ - မနက်ဖြန်မနက် ပို့ရန် / KBZPay ဖြင့်ပေးချေသည်" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
           <div class="md:col-span-5 space-y-2.5 bg-white p-4 rounded-xl border border-slate-200">
@@ -177,16 +175,43 @@
               <span class="font-bold text-slate-800 text-base">ပေးချေရမည့်ငွေ:</span>
               <span id="inv-total" class="text-2xl font-bold text-indigo-700">0 Ks</span>
             </div>
-            <button onclick="checkoutInvoice()" id="btn-checkout" class="w-full mt-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition text-sm sm:text-base disabled:opacity-50">
-              ✅ အရောင်းအတည်ပြုမည် & ဘောက်ချာထုတ်မည်
-            </button>
+
+            <div class="space-y-2 pt-1">
+              <button onclick="checkoutInvoice()" id="btn-checkout" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition text-sm sm:text-base disabled:opacity-50">
+                ✅ အရောင်းအတည်ပြုမည် & ဘောက်ချာထုတ်မည်
+              </button>
+              <button onclick="saveAsOrder()" id="btn-save-order" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm transition text-xs sm:text-sm disabled:opacity-50">
+                📝 Order အနေနဲ့ သိမ်းမည် (နောက်မှပို့ရန်)
+              </button>
+            </div>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ==================== 2. STOCK TAB ==================== -->
+    <!-- ==================== 2. ORDERS TAB ==================== -->
+    <section id="view-orders" class="hidden space-y-3 sm:space-y-4">
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-800">📋 Order စာရင်းများ</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500">ပစ္စည်းသွားပို့ပြီးမှ <b>Accept</b> နှိပ်ပါ (Stock နုတ်ပြီး ဘောက်ချာ/အရောင်းစာရင်းထဲ ရောက်ပါမည်)</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto items-center justify-between">
+          <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+            <button onclick="setOrderFilter('Pending')" id="ord-filter-Pending" class="px-3 py-1.5 rounded-md font-medium bg-white text-amber-700 shadow transition">ပို့ရန်ကျန် (Pending)</button>
+            <button onclick="setOrderFilter('Accepted')" id="ord-filter-Accepted" class="px-3 py-1.5 rounded-md font-medium text-slate-600 transition">ပို့ပြီးသား</button>
+          </div>
+          <button onclick="switchTab('pos')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+            ➕ Order အသစ်တင်မည်
+          </button>
+        </div>
+      </div>
+
+      <div id="orders-list-container"></div>
+    </section>
+
+    <!-- ==================== 3. STOCK TAB ==================== -->
     <section id="view-stock" class="hidden space-y-3 sm:space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200">
         <div>
@@ -201,7 +226,7 @@
       <div id="stock-list-container"></div>
     </section>
 
-    <!-- ==================== 3. GENERAL EXPENSES TAB ==================== -->
+    <!-- ==================== 4. GENERAL EXPENSES TAB ==================== -->
     <section id="view-expenses" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
@@ -251,7 +276,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. SALES HISTORY & PROFIT REPORT TAB ==================== -->
+    <!-- ==================== 5. SALES HISTORY & PROFIT REPORT TAB ==================== -->
     <section id="view-sales" class="hidden space-y-4">
 
       <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -270,7 +295,6 @@
         </button>
       </div>
 
-      <!-- TOP 6 SUMMARY CARDS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         
         <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-between">
@@ -350,7 +374,6 @@
 
       </div>
 
-      <!-- Sales History -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-3.5 sm:p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -436,7 +459,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: RECEIPT / VOUCHER ==================== -->
+  <!-- ==================== MODAL: RECEIPT / ORDER SLIP ==================== -->
   <div id="receipt-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden my-auto">
       
@@ -450,11 +473,12 @@
             </svg>
             <span>09-982244473, 09-789789810</span>
           </p>
+          <p id="rec-type-badge" class="hidden inline-block mt-1 px-2.5 py-0.5 bg-amber-100 text-amber-800 text-[11px] font-bold rounded-full">ORDER SLIP (မပို့ရသေးပါ)</p>
         </div>
 
         <div class="text-xs space-y-1 mb-3 border-b border-dashed border-slate-300 pb-3">
           <div class="flex justify-between">
-            <span class="text-slate-500">ဘောက်ချာ:</span>
+            <span id="rec-no-label" class="text-slate-500">ဘောက်ချာ:</span>
             <span id="rec-no" class="font-semibold"></span>
           </div>
           <div class="flex justify-between">
@@ -568,21 +592,22 @@
     let products = JSON.parse(localStorage.getItem('kokhant_pos_products')) || INITIAL_STOCK.map(p => ({ ...p }));
     let sales = JSON.parse(localStorage.getItem('kokhant_pos_sales')) || [];
     let expenses = JSON.parse(localStorage.getItem('kokhant_pos_expenses')) || [];
+    let orders = JSON.parse(localStorage.getItem('kokhant_pos_orders')) || [];
     let customExpCategories = JSON.parse(localStorage.getItem('kokhant_exp_cats')) || [];
 
-    // Fit Mode: auto ON for phones (< 768px) unless user toggled manually
     let isFitMode = localStorage.getItem('kokhant_fit_mode') !== null
       ? localStorage.getItem('kokhant_fit_mode') === '1'
       : window.innerWidth < 768;
 
     let salesFilterMode = 'all';
+    let orderFilterMode = 'Pending';
     let currentTab = 'pos';
     let isSyncing = false;
 
     let invoiceRows = [{ rowId: 1, productId: '', qty: 1, price: '' }];
     let nextRowId = 2;
 
-    function normalizeSalesAndExpenses() {
+    function normalizeAllRecords() {
       sales = (sales || []).map(s => {
         const isoDate = normalizeIsoDate(s.isoDate);
         return { ...s, isoDate, isoMonth: isoDate ? isoDate.slice(0, 7) : (s.isoMonth || '') };
@@ -591,12 +616,27 @@
         const isoDate = normalizeIsoDate(ex.isoDate);
         return { ...ex, isoDate, isoMonth: isoDate ? isoDate.slice(0, 7) : (ex.isoMonth || '') };
       });
+      orders = (orders || []).map(o => ({ ...o, isoDate: normalizeIsoDate(o.isoDate) }));
+      updatePendingOrderBadge();
+    }
+
+    function updatePendingOrderBadge() {
+      const pendingCount = orders.filter(o => o.status !== 'Accepted').length;
+      const badge = document.getElementById('pending-order-badge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
     }
 
     function saveLocalData() {
       localStorage.setItem('kokhant_pos_products', JSON.stringify(products));
       localStorage.setItem('kokhant_pos_sales', JSON.stringify(sales));
       localStorage.setItem('kokhant_pos_expenses', JSON.stringify(expenses));
+      localStorage.setItem('kokhant_pos_orders', JSON.stringify(orders));
+      updatePendingOrderBadge();
     }
 
     function formatKs(num) {
@@ -611,7 +651,6 @@
       setTimeout(() => toast.classList.add('hidden'), 3400);
     }
 
-    // ==================== FIT MODE TOGGLE ====================
     function updateFitButtonsUI() {
       const mobileBtn = document.getElementById('btn-fit-mobile');
       const desktopBtn = document.getElementById('btn-fit-desktop');
@@ -633,13 +672,13 @@
       localStorage.setItem('kokhant_fit_mode', isFitMode ? '1' : '0');
       updateFitButtonsUI();
       if (currentTab === 'pos') renderInvoiceRows();
+      if (currentTab === 'orders') renderOrdersView();
       if (currentTab === 'stock') renderStockTable();
       if (currentTab === 'expenses') renderExpensesView();
       if (currentTab === 'sales') renderSalesReport();
       showToast(isFitMode ? '📱 ဖုန်း Fit ပုံစံသို့ ပြောင်းလိုက်ပါပြီ' : '🖥️ ကွန်ပျူတာ Table ပုံစံသို့ ပြောင်းလိုက်ပါပြီ');
     }
 
-    // ==================== GOOGLE SHEET SYNC ENGINE ====================
     function updateSyncBadge(stateText = null, isConnected = Boolean(sheetUrl)) {
       const badge = document.getElementById('sync-status-badge');
       if (!sheetUrl) {
@@ -659,6 +698,15 @@
       }
     }
 
+    function applyServerState(data) {
+      if (data.products) products = data.products;
+      if (data.sales) sales = data.sales;
+      if (data.expenses) expenses = data.expenses;
+      if (data.orders) orders = data.orders;
+      normalizeAllRecords();
+      saveLocalData();
+    }
+
     async function syncWithGoogleSheet(showNotify = false) {
       if (!sheetUrl || isSyncing) return;
       isSyncing = true;
@@ -667,11 +715,7 @@
         const res = await fetch(`${sheetUrl}?action=getAll&_t=${Date.now()}`);
         const data = await res.json();
         if (data.status === 'ok') {
-          products = data.products || [];
-          sales = data.sales || [];
-          expenses = data.expenses || [];
-          normalizeSalesAndExpenses();
-          saveLocalData();
+          applyServerState(data);
           refreshActiveViewWithoutLosingFocus();
           updateSyncBadge(null, true);
           if (showNotify) showToast('Google Sheet မှ နောက်ဆုံးစာရင်းများ ရယူပြီးပါပြီ!');
@@ -709,6 +753,8 @@
             selEl.innerHTML = buildProductOptionsHtml(row.productId);
           }
         });
+      } else if (currentTab === 'orders') {
+        renderOrdersView();
       } else if (currentTab === 'stock') {
         renderStockTable();
       } else if (currentTab === 'expenses') {
@@ -755,23 +801,22 @@
       await syncWithGoogleSheet(true);
     }
 
-    // ==================== TAB SWITCHING ====================
     function switchTab(tab) {
       currentTab = tab;
-      ['pos', 'stock', 'expenses', 'sales'].forEach(t => {
+      ['pos', 'orders', 'stock', 'expenses', 'sales'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
-        document.getElementById(`tab-${t}`).className = 'tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 text-center';
+        document.getElementById(`tab-${t}`).className = 'tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition text-indigo-100 hover:bg-indigo-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 relative';
       });
       document.getElementById(`view-${tab}`).classList.remove('hidden');
-      document.getElementById(`tab-${tab}`).className = 'tab-btn px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium transition bg-white text-indigo-700 shadow text-center';
+      document.getElementById(`tab-${tab}`).className = 'tab-btn px-1 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition bg-white text-indigo-700 shadow flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 relative';
 
       if (tab === 'pos') initInvoiceHeader();
+      if (tab === 'orders') renderOrdersView();
       if (tab === 'stock') renderStockTable();
       if (tab === 'expenses') renderExpensesView();
       if (tab === 'sales') renderSalesReport();
     }
 
-    // ==================== 1. FULL SCREEN INVOICE POS ====================
     function syncInvDate(val) {
       document.getElementById('inv-date').value = val;
       document.getElementById('inv-date-mobile').value = val;
@@ -784,6 +829,15 @@
         if (!isNaN(n) && n > maxNum) maxNum = n;
       });
       return 'V-' + String(maxNum + 1).padStart(4, '0');
+    }
+
+    function getNextOrderNo() {
+      let maxNum = 0;
+      orders.forEach(o => {
+        const n = parseInt(String(o.orderNo).replace('ORD-', ''), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      return 'ORD-' + String(maxNum + 1).padStart(4, '0');
     }
 
     function initInvoiceHeader() {
@@ -877,7 +931,6 @@
       const container = document.getElementById('invoice-items-container');
 
       if (isFitMode) {
-        // MOBILE FIT CARD LAYOUT (Zero horizontal scroll)
         container.innerHTML = `<div class="space-y-3">` + invoiceRows.map((row, idx) => {
           const prod = products.find(p => p.id === row.productId);
           const lineTotal = (Number(row.qty) || 0) * (Number(row.price) || 0);
@@ -890,14 +943,12 @@
                 </div>
                 <button onclick="removeInvoiceRow(${row.rowId})" class="text-xs text-rose-600 bg-rose-50 px-2 py-1 rounded-lg font-semibold">🗑️ ဖျက်</button>
               </div>
-
               <div>
                 <select id="row-select-${row.rowId}" onchange="onSelectInvoiceProduct(${row.rowId}, this.value)"
                   class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   ${buildProductOptionsHtml(row.productId)}
                 </select>
               </div>
-
               <div class="grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-4">
                   <label class="block text-[11px] text-slate-500 mb-1">အရေအတွက်</label>
@@ -920,7 +971,6 @@
           `;
         }).join('') + `</div>`;
       } else {
-        // DESKTOP TABLE LAYOUT
         container.innerHTML = `
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[720px]">
@@ -993,18 +1043,18 @@
       initInvoiceHeader();
     }
 
-    async function checkoutInvoice() {
+    function validateAndBuildInvoicePayload() {
       const validRows = invoiceRows.filter(r => r.productId && Number(r.qty) > 0);
       if (validRows.length === 0) {
         showToast('အနည်းဆုံး ပစ္စည်းတစ်ခု ရွေးချယ်ပေးပါ!', true);
-        return;
+        return null;
       }
 
       for (const r of validRows) {
         if (r.price === '' || Number(r.price) <= 0) {
           const prod = products.find(p => p.id === r.productId);
           showToast(`"${prod ? prod.name : 'ပစ္စည်း'}" အတွက် ရောင်းဈေး ထည့်သွင်းပေးပါ!`, true);
-          return;
+          return null;
         }
       }
 
@@ -1015,9 +1065,10 @@
 
       for (const pid of Object.keys(neededByProduct)) {
         const prod = products.find(p => p.id === pid);
-        if (!prod) return showToast('ပစ္စည်းရှာမတွေ့ပါ!', true);
+        if (!prod) { showToast('ပစ္စည်းရှာမတွေ့ပါ!', true); return null; }
         if (prod.stock < neededByProduct[pid]) {
-          return showToast(`"${prod.name}" လက်ကျန် (${prod.stock} ခု) မလောက်ပါ!`, true);
+          showToast(`"${prod.name}" လက်ကျန် (${prod.stock} ခု) မလောက်ပါ!`, true);
+          return null;
         }
       }
 
@@ -1039,20 +1090,29 @@
       const isoMonth = isoDate.slice(0, 7);
       const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
-      const salePayload = {
-        voucherNo: document.getElementById('inv-voucher-no').value,
-        isoDate,
-        isoMonth,
-        displayDate: `${isoDate} (${nowTime})`,
-        customer: document.getElementById('inv-customer').value.trim() || 'Walk-in Customer',
-        note: document.getElementById('inv-note').value.trim(),
-        itemsSummary: items.map(i => `${i.name} × ${i.qty}`).join(', '),
-        items,
-        subtotal,
-        discount,
-        netTotal,
-        profit
+      return {
+        neededByProduct,
+        payload: {
+          voucherNo: document.getElementById('inv-voucher-no').value,
+          isoDate,
+          isoMonth,
+          displayDate: `${isoDate} (${nowTime})`,
+          customer: document.getElementById('inv-customer').value.trim() || 'Walk-in Customer',
+          note: document.getElementById('inv-note').value.trim(),
+          itemsSummary: items.map(i => `${i.name} × ${i.qty}`).join(', '),
+          items,
+          subtotal,
+          discount,
+          netTotal,
+          profit
+        }
       };
+    }
+
+    async function checkoutInvoice() {
+      const built = validateAndBuildInvoicePayload();
+      if (!built) return;
+      const { neededByProduct, payload: salePayload } = built;
 
       if (sheetUrl) {
         const btn = document.getElementById('btn-checkout');
@@ -1061,14 +1121,10 @@
         try {
           const resp = await postToSheet('checkoutSale', salePayload);
           if (resp.status === 'ok') {
-            products = resp.products;
-            sales = resp.sales;
-            expenses = resp.expenses || expenses;
-            normalizeSalesAndExpenses();
-            saveLocalData();
+            applyServerState(resp);
             showToast(`ဘောက်ချာ ${resp.sale.voucherNo} ရောင်းချပြီးပါပြီ!`);
             resetInvoice();
-            openReceiptModal(resp.sale);
+            openReceiptModal(resp.sale, false);
           } else {
             showToast(resp.message || 'အရောင်းသိမ်းမရပါ', true);
             syncWithGoogleSheet(false);
@@ -1090,10 +1146,278 @@
       saveLocalData();
       showToast(`ဘောက်ချာ ${salePayload.voucherNo} ရောင်းချပြီးပါပြီ!`);
       resetInvoice();
-      openReceiptModal(salePayload);
+      openReceiptModal(salePayload, false);
     }
 
-    // ==================== 2. STOCK MANAGEMENT ====================
+    async function saveAsOrder() {
+      const built = validateAndBuildInvoicePayload();
+      if (!built) return;
+      const { payload } = built;
+
+      const orderPayload = {
+        orderNo: getNextOrderNo(),
+        isoDate: payload.isoDate,
+        displayDate: payload.displayDate,
+        customer: payload.customer,
+        note: payload.note,
+        itemsSummary: payload.itemsSummary,
+        items: payload.items,
+        subtotal: payload.subtotal,
+        discount: payload.discount,
+        netTotal: payload.netTotal,
+        status: 'Pending',
+        voucherNo: ''
+      };
+
+      if (sheetUrl) {
+        const btn = document.getElementById('btn-save-order');
+        btn.disabled = true;
+        btn.textContent = '⏳ Order သိမ်းနေပါသည်...';
+        try {
+          const resp = await postToSheet('saveOrder', orderPayload);
+          if (resp.status === 'ok') {
+            applyServerState(resp);
+            showToast(`Order (${resp.order.orderNo}) ကို သိမ်းဆည်းပြီးပါပြီ! (Stock မနုတ်သေးပါ)`);
+            resetInvoice();
+            switchTab('orders');
+          } else {
+            showToast(resp.message || 'Order သိမ်းမရပါ', true);
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်!', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '📝 Order အနေနဲ့ သိမ်းမည် (နောက်မှပို့ရန်)';
+        }
+        return;
+      }
+
+      orders.unshift(orderPayload);
+      saveLocalData();
+      showToast(`Order (${orderPayload.orderNo}) ကို သိမ်းဆည်းပြီးပါပြီ!`);
+      resetInvoice();
+      switchTab('orders');
+    }
+
+    function setOrderFilter(mode) {
+      orderFilterMode = mode;
+      ['Pending', 'Accepted'].forEach(m => {
+        const btn = document.getElementById(`ord-filter-${m}`);
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-md font-medium bg-white text-amber-700 shadow transition'
+          : 'px-3 py-1.5 rounded-md font-medium text-slate-600 transition';
+      });
+      renderOrdersView();
+    }
+
+    function renderOrdersView() {
+      const container = document.getElementById('orders-list-container');
+      const list = orders.filter(o => (o.status || 'Pending') === orderFilterMode);
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200">
+          ${orderFilterMode === 'Pending' ? 'ပို့ရန်ကျန် Order မရှိသေးပါ' : 'ပို့ပြီးသား Order မှတ်တမ်း မရှိသေးပါ'}
+        </div>`;
+        return;
+      }
+
+      if (isFitMode) {
+        container.innerHTML = `<div class="space-y-3">` + list.map(o => {
+          const isPending = (o.status || 'Pending') === 'Pending';
+          const itemsBadges = (o.items || []).map(i =>
+            `<span class="inline-block bg-amber-50 text-amber-900 border border-amber-200 text-[11px] px-2 py-0.5 rounded-md mr-1 mb-1">${i.name} × ${i.qty}</span>`
+          ).join('');
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isPending ? 'border-amber-200' : 'border-slate-200'} space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-amber-700 text-sm">${o.orderNo}</span>
+                  ${o.voucherNo ? `<span class="ml-1.5 text-[11px] font-mono bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">→ ${o.voucherNo}</span>` : ''}
+                  <div class="text-xs font-semibold text-slate-800 mt-0.5">${o.customer}</div>
+                  <div class="text-[11px] text-slate-400">${o.displayDate}</div>
+                </div>
+                <div class="text-right font-bold text-indigo-700 text-sm">${formatKs(o.netTotal)}</div>
+              </div>
+              <div>${itemsBadges}</div>
+              ${o.note ? `<p class="text-[11px] text-slate-500 italic bg-slate-50 p-2 rounded-lg">မှတ်ချက်: ${o.note}</p>` : ''}
+              <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+                ${isPending ? `
+                  <button onclick="acceptOrder('${o.orderNo}')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                    ✅ Accept (ပို့ပြီး / ဘောက်ချာထုတ်)
+                  </button>
+                ` : ''}
+                <button onclick="previewOrder('${o.orderNo}')" class="px-3 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-semibold">
+                  👁️ ကြည့်
+                </button>
+                <button onclick="deleteOrder('${o.orderNo}')" class="px-3 py-2 bg-rose-50 text-rose-600 rounded-xl text-xs font-semibold">
+                  🗑️ ဖျက်
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="p-3">Order No</th>
+                  <th class="p-3">Order နေ့စွဲ</th>
+                  <th class="p-3">ဝယ်သူ / မှတ်ချက်</th>
+                  <th class="p-3">မှာယူထားသည့်ပစ္စည်း</th>
+                  <th class="p-3 text-right">ကျသင့်ငွေ</th>
+                  <th class="p-3 text-center">အခြေအနေ</th>
+                  <th class="p-3 text-right">လုပ်ဆောင်ချက်</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(o => {
+                  const isPending = (o.status || 'Pending') === 'Pending';
+                  const itemsBadges = (o.items || []).map(i =>
+                    `<span class="inline-block bg-amber-50 text-amber-900 border border-amber-200 text-xs px-2 py-0.5 rounded-md mr-1 mb-1">${i.name} × ${i.qty}</span>`
+                  ).join('');
+                  return `
+                    <tr class="hover:bg-slate-50 align-top">
+                      <td class="p-3 font-mono font-bold text-amber-700 whitespace-nowrap">${o.orderNo}</td>
+                      <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${o.displayDate}</td>
+                      <td class="p-3">
+                        <div class="font-medium">${o.customer}</div>
+                        ${o.note ? `<div class="text-[11px] text-slate-400">${o.note}</div>` : ''}
+                      </td>
+                      <td class="p-3 min-w-[200px]">${itemsBadges}</td>
+                      <td class="p-3 text-right font-bold text-indigo-700 whitespace-nowrap">${formatKs(o.netTotal)}</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        ${isPending
+                          ? '<span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">Pending</span>'
+                          : `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">Accepted (${o.voucherNo})</span>`}
+                      </td>
+                      <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
+                        ${isPending ? `
+                          <button onclick="acceptOrder('${o.orderNo}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm">
+                            ✅ Accept
+                          </button>
+                        ` : ''}
+                        <button onclick="previewOrder('${o.orderNo}')" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">
+                          👁️ ကြည့်
+                        </button>
+                        <button onclick="deleteOrder('${o.orderNo}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-xs font-semibold">
+                          🗑️ ဖျက်
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function previewOrder(orderNo) {
+      const ord = orders.find(o => o.orderNo === orderNo);
+      if (!ord) return;
+      openReceiptModal({
+        voucherNo: ord.orderNo,
+        displayDate: ord.displayDate,
+        customer: ord.customer,
+        items: ord.items,
+        subtotal: ord.subtotal,
+        discount: ord.discount,
+        netTotal: ord.netTotal,
+        note: ord.note
+      }, true);
+    }
+
+    async function acceptOrder(orderNo) {
+      const ord = orders.find(o => o.orderNo === orderNo);
+      if (!ord || ord.status === 'Accepted') return;
+
+      if (!confirm(`Order (${orderNo}) ကို Accept လုပ်ပြီး အရောင်းဘောက်ချာအဖြစ် အတည်ပြုမည်လား?\n\nAccept လုပ်ပါက Stock ထဲမှနုတ်ပြီး အရောင်းစာရင်းထဲ ထည့်သွင်းပေးပါမည်။`)) {
+        return;
+      }
+
+      const acceptIsoDate = getTodayStr();
+      const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      const acceptDisplayDate = `${acceptIsoDate} (${nowTime})`;
+
+      if (sheetUrl) {
+        showToast('Order ကို Accept လုပ်ပြီး Stock နုတ်နေပါသည်...');
+        try {
+          const resp = await postToSheet('acceptOrder', { orderNo, acceptIsoDate, acceptDisplayDate });
+          if (resp.status === 'ok') {
+            applyServerState(resp);
+            renderOrdersView();
+            showToast(`Order ${orderNo} ကို ဘောက်ချာ ${resp.sale.voucherNo} အဖြစ် အတည်ပြုပြီးပါပြီ!`);
+            openReceiptModal(resp.sale, false);
+          } else {
+            showToast(resp.message || 'Accept လုပ်မရပါ', true);
+            syncWithGoogleSheet(false);
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မရပါ', true);
+        }
+        return;
+      }
+
+      for (const item of ord.items) {
+        const prod = products.find(p => p.id === item.productId);
+        if (!prod || prod.stock < Number(item.qty)) {
+          return showToast(`"${item.name}" လက်ကျန် (${prod ? prod.stock : 0} ခု) မလောက်ပါ!`, true);
+        }
+      }
+      let totalBuyCost = 0;
+      ord.items.forEach(item => {
+        const prod = products.find(p => p.id === item.productId);
+        prod.stock -= Number(item.qty);
+        totalBuyCost += Number(item.qty) * prod.buyPrice;
+      });
+      const voucherNo = getNextVoucherNo();
+      const saleRecord = {
+        voucherNo,
+        isoDate: acceptIsoDate,
+        isoMonth: acceptIsoDate.slice(0, 7),
+        displayDate: acceptDisplayDate,
+        customer: ord.customer,
+        note: ord.note ? `${ord.note} (${ord.orderNo})` : `Order: ${ord.orderNo}`,
+        itemsSummary: ord.itemsSummary,
+        items: ord.items,
+        subtotal: ord.subtotal,
+        discount: ord.discount,
+        netTotal: ord.netTotal,
+        profit: ord.netTotal - totalBuyCost
+      };
+      ord.status = 'Accepted';
+      ord.voucherNo = voucherNo;
+      sales.unshift(saleRecord);
+      saveLocalData();
+      renderOrdersView();
+      showToast(`Order ${orderNo} ကို ဘောက်ချာ ${voucherNo} အဖြစ် အတည်ပြုပြီးပါပြီ!`);
+      openReceiptModal(saleRecord, false);
+    }
+
+    async function deleteOrder(orderNo) {
+      if (!confirm(`Order (${orderNo}) ကို ဖျက်မှာသေချာပါသလား?`)) return;
+      if (sheetUrl) {
+        try {
+          const resp = await postToSheet('deleteOrder', { orderNo });
+          if (resp.status === 'ok') {
+            applyServerState(resp);
+            renderOrdersView();
+            showToast(`Order ${orderNo} ကို ဖျက်ပြီးပါပြီ`);
+          }
+        } catch (err) {
+          showToast('Google Sheet ချိတ်ဆက်မရပါ', true);
+        }
+        return;
+      }
+      orders = orders.filter(o => o.orderNo !== orderNo);
+      saveLocalData();
+      renderOrdersView();
+      showToast(`Order ${orderNo} ကို ဖျက်ပြီးပါပြီ`);
+    }
+
     function renderStockTable() {
       const totalStockCost = products.reduce((sum, p) => sum + (p.stock * p.buyPrice), 0);
       document.getElementById('stock-page-cost-val').textContent = formatKs(totalStockCost);
@@ -1101,7 +1425,6 @@
       const container = document.getElementById('stock-list-container');
 
       if (isFitMode) {
-        // MOBILE FIT CARDS
         container.innerHTML = `<div class="space-y-2.5">` + products.map(p => {
           const stockVal = p.stock * p.buyPrice;
           const low = p.stock > 0 && p.stock <= 5;
@@ -1132,7 +1455,6 @@
           `;
         }).join('') + `</div>`;
       } else {
-        // DESKTOP TABLE
         container.innerHTML = `
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
@@ -1227,11 +1549,7 @@
         try {
           const resp = await postToSheet('saveProduct', data);
           if (resp.status === 'ok') {
-            products = resp.products;
-            sales = resp.sales;
-            expenses = resp.expenses || expenses;
-            normalizeSalesAndExpenses();
-            saveLocalData();
+            applyServerState(resp);
             showToast('Google Sheet တွင် သိမ်းဆည်းပြီးပါပြီ');
           } else {
             return showToast(resp.message || 'Error', true);
@@ -1274,8 +1592,7 @@
         try {
           const resp = await postToSheet('deleteProduct', { id });
           if (resp.status === 'ok') {
-            products = resp.products;
-            saveLocalData();
+            applyServerState(resp);
             renderStockTable();
             showToast('Google Sheet မှ ဖျက်ပြီးပါပြီ');
           }
@@ -1290,7 +1607,6 @@
       showToast('ဖျက်ပြီးပါပြီ');
     }
 
-    // ==================== 3. GENERAL EXPENSES ====================
     function getAllExpenseCategories() {
       const fromData = expenses.map(e => e.category).filter(Boolean);
       return [...new Set([...DEFAULT_EXP_CATEGORIES, ...customExpCategories, ...fromData])];
@@ -1396,9 +1712,7 @@
         try {
           const resp = await postToSheet('saveExpense', payload);
           if (resp.status === 'ok') {
-            expenses = resp.expenses || [];
-            normalizeSalesAndExpenses();
-            saveLocalData();
+            applyServerState(resp);
             showToast('ကုန်ကျစရိတ် Google Sheet တွင် သိမ်းပြီးပါပြီ');
           } else {
             showToast(resp.message || 'သိမ်းမရပါ', true);
@@ -1426,9 +1740,7 @@
         try {
           const resp = await postToSheet('deleteExpense', { id });
           if (resp.status === 'ok') {
-            expenses = resp.expenses || [];
-            normalizeSalesAndExpenses();
-            saveLocalData();
+            applyServerState(resp);
             renderExpensesView();
             showToast('ကုန်ကျစရိတ် ဖျက်ပြီးပါပြီ');
           }
@@ -1443,7 +1755,6 @@
       showToast('ဖျက်ပြီးပါပြီ');
     }
 
-    // ==================== 4. SALES REPORT, PROFIT & NET PROFIT ====================
     function setSalesFilter(mode) {
       salesFilterMode = mode;
       ['daily', 'monthly', 'all'].forEach(m => {
@@ -1468,11 +1779,7 @@
         try {
           const resp = await postToSheet('deleteSale', { voucherNo: sale.voucherNo });
           if (resp.status === 'ok') {
-            products = resp.products;
-            sales = resp.sales;
-            expenses = resp.expenses || expenses;
-            normalizeSalesAndExpenses();
-            saveLocalData();
+            applyServerState(resp);
             renderSalesReport();
             showToast(`ဘောက်ချာ ${sale.voucherNo} ကိုဖျက်ပြီး Stock ပြန်ပေါင်းပြီးပါပြီ!`);
           } else {
@@ -1500,7 +1807,7 @@
     }
 
     function renderSalesReport() {
-      normalizeSalesAndExpenses();
+      normalizeAllRecords();
       const dailyInput = document.getElementById('report-daily-date');
       const monthInput = document.getElementById('report-monthly-month');
       if (!dailyInput.value) dailyInput.value = getTodayStr();
@@ -1547,7 +1854,6 @@
       }
 
       if (isFitMode) {
-        // MOBILE FIT CARDS
         container.innerHTML = `<div class="divide-y divide-slate-100">` + list.map(s => {
           const origIdx = sales.indexOf(s);
           const itemsBadges = (s.items && s.items.length)
@@ -1569,7 +1875,7 @@
               </div>
               <div>${itemsBadges}</div>
               <div class="flex justify-end gap-2 pt-1">
-                <button onclick="openReceiptModal(sales[${origIdx}])" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold">
+                <button onclick="openReceiptModal(sales[${origIdx}], false)" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold">
                   🧾 ဘောက်ချာ
                 </button>
                 <button onclick="deleteSale(${origIdx})" class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">
@@ -1580,7 +1886,6 @@
           `;
         }).join('') + `</div>`;
       } else {
-        // DESKTOP TABLE
         container.innerHTML = `
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
@@ -1611,7 +1916,7 @@
                       <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap">${formatKs(s.netTotal)}</td>
                       <td class="p-3 text-right font-semibold text-emerald-600 whitespace-nowrap">${formatKs(s.profit || 0)}</td>
                       <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                        <button onclick="openReceiptModal(sales[${origIdx}])" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">
+                        <button onclick="openReceiptModal(sales[${origIdx}], false)" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">
                           ဘောက်ချာ
                         </button>
                         <button onclick="deleteSale(${origIdx})" class="px-2.5 py-1 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-xs font-semibold">
@@ -1628,8 +1933,17 @@
       }
     }
 
-    // ==================== 5. RECEIPT MODAL ====================
-    function openReceiptModal(sale) {
+    function openReceiptModal(sale, isOrderPreview = false) {
+      const badge = document.getElementById('rec-type-badge');
+      const noLabel = document.getElementById('rec-no-label');
+      if (isOrderPreview) {
+        badge.classList.remove('hidden');
+        noLabel.textContent = 'Order No:';
+      } else {
+        badge.classList.add('hidden');
+        noLabel.textContent = 'ဘောက်ချာ:';
+      }
+
       document.getElementById('rec-no').textContent = sale.voucherNo;
       document.getElementById('rec-date').textContent = sale.displayDate;
       document.getElementById('rec-customer').textContent = sale.customer;
@@ -1669,15 +1983,14 @@
       const voucherNo = document.getElementById('rec-no').textContent;
       html2canvas(element, { scale: 2 }).then(canvas => {
         const link = document.createElement('a');
-        link.download = `Voucher-${voucherNo}.png`;
+        link.download = `${voucherNo}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        showToast('ဘောက်ချာပုံ Save ပြီးပါပြီ!');
+        showToast('ပုံ Save ပြီးပါပြီ!');
       });
     }
 
-    // Init App
-    normalizeSalesAndExpenses();
+    normalizeAllRecords();
     updateFitButtonsUI();
     initInvoiceHeader();
     updateSyncBadge();
