@@ -276,104 +276,72 @@
       </div>
     </section>
 
-    <!-- ==================== 5. SALES HISTORY & PROFIT REPORT TAB ==================== -->
+    <!-- ==================== 5. CLEAN REPORTS (3 CARDS: STOCK VALUE, PROFIT, EXPENSES) ==================== -->
     <section id="view-sales" class="hidden space-y-4">
 
+      <!-- Period Toggle (Default: Daily, Switchable to Monthly) -->
       <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
-          <div>
-            <label class="block sm:inline text-[11px] sm:text-xs font-bold text-indigo-700 mb-1 sm:mb-0">📅 တစ်ရက်တာ:</label>
-            <input type="date" id="report-daily-date" onchange="renderSalesReport()" class="w-full sm:w-auto text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div class="flex bg-slate-100 p-1 rounded-xl text-xs">
+            <button onclick="setReportPeriod('daily')" id="period-btn-daily" class="px-3.5 py-1.5 rounded-lg font-bold bg-white text-indigo-700 shadow transition">
+              📅 တစ်ရက်စာ
+            </button>
+            <button onclick="setReportPeriod('monthly')" id="period-btn-monthly" class="px-3.5 py-1.5 rounded-lg font-medium text-slate-600 transition">
+              🗓️ တစ်လစာ
+            </button>
           </div>
-          <div>
-            <label class="block sm:inline text-[11px] sm:text-xs font-bold text-emerald-700 mb-1 sm:mb-0">🗓️ တစ်လတာ:</label>
-            <input type="month" id="report-monthly-month" onchange="renderSalesReport()" class="w-full sm:w-auto text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
+
+          <input type="date" id="report-daily-date" onchange="renderSalesReport()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <input type="month" id="report-monthly-month" onchange="renderSalesReport()" class="hidden text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
+
         <button onclick="switchTab('expenses')" class="w-full sm:w-auto px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold text-center">
-          ➕ အထွေထွေကုန်ကျစရိတ် ထည့်မည်
+          ➕ ကုန်ကျစရိတ် ထည့်မည်
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <!-- CLEAN 3 SUMMARY CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         
-        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-between">
+        <!-- 1. Stock Value -->
+        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col justify-between">
           <div>
-            <p class="text-xs text-slate-300">📦 Stock လက်ကျန်မူရင်းဈေး</p>
-            <p id="stat-stock-cost-value" class="text-xl sm:text-2xl font-bold mt-1 text-amber-300">0 Ks</p>
+            <p class="text-xs text-slate-300">📦 Stock တန်ဖိုး (မူရင်း)</p>
+            <p id="stat-stock-cost-value" class="text-2xl font-bold mt-1.5 text-amber-300">0 Ks</p>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-white/10 flex justify-between text-xs text-slate-300">
-            <span>လက်ကျန်ပစ္စည်း စုစုပေါင်း:</span>
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-between text-xs text-slate-300">
+            <span>လက်ကျန်ပစ္စည်း:</span>
             <span id="stat-stock-total-qty" class="font-bold text-emerald-300">0 ခု</span>
           </div>
         </div>
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+        <!-- 2. Profit (Default Daily -> Switchable to Monthly) -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-sm flex flex-col justify-between">
           <div>
-            <p class="text-xs font-bold text-indigo-600">📅 တစ်ရက်တာအရောင်း</p>
-            <p id="stat-daily-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-slate-800">0 Ks</p>
+            <p id="profit-card-title" class="text-xs font-bold text-emerald-100">💰 အမြတ် (တစ်ရက်စာ)</p>
+            <p id="stat-net-profit" class="text-2xl font-bold mt-1.5 text-white">0 Ks</p>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-            <span>ဘောက်ချာအရေအတွက်:</span>
-            <span id="stat-daily-count" class="font-bold text-slate-700">0 ခု</span>
+          <div class="mt-3 pt-2.5 border-t border-white/15 flex justify-between text-[11px] text-emerald-100">
+            <span>ကုန်အမြတ်: <b id="stat-gross-profit" class="text-white">0 Ks</b></span>
+            <span>ရောင်းရငွေ: <b id="stat-revenue" class="text-amber-200">0 Ks</b></span>
           </div>
         </div>
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+        <!-- 3. Expenses (Matches Selected Daily / Monthly) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200 flex flex-col justify-between">
           <div>
-            <p class="text-xs font-bold text-emerald-600">🗓️ တစ်လတာအရောင်း</p>
-            <p id="stat-monthly-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-indigo-700">0 Ks</p>
+            <p id="expense-card-title" class="text-xs font-bold text-rose-700">💸 ကုန်ကျစရိတ် (တစ်ရက်စာ)</p>
+            <p id="stat-expense-total" class="text-2xl font-bold mt-1.5 text-rose-600">0 Ks</p>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-            <span>ဘောက်ချာအရေအတွက်:</span>
-            <span id="stat-monthly-count" class="font-bold text-slate-700">0 ခု</span>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-emerald-200 flex flex-col justify-between">
-          <p class="text-xs font-bold text-emerald-700 mb-2">💰 အမြတ် (ရောင်းရငွေ - ဝယ်ရင်း)</p>
-          <div class="space-y-1">
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-slate-500">တစ်ရက်တာ အမြတ်:</span>
-              <span id="stat-daily-gross-profit" class="text-base sm:text-lg font-bold text-emerald-600">0 Ks</span>
-            </div>
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-slate-500">တစ်လတာ အမြတ်:</span>
-              <span id="stat-monthly-gross-profit" class="text-base sm:text-lg font-bold text-emerald-700">0 Ks</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-rose-200 flex flex-col justify-between">
-          <p class="text-xs font-bold text-rose-700 mb-2">💸 ကုန်ကျစရိတ် (ဆီဖိုး/တန်ဆာခ/အထွေထွေ)</p>
-          <div class="space-y-1">
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-slate-500">တစ်ရက်တာ ကုန်ကျစရိတ်:</span>
-              <span id="stat-daily-expense" class="text-base sm:text-lg font-bold text-rose-600">0 Ks</span>
-            </div>
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-slate-500">တစ်လတာ ကုန်ကျစရိတ်:</span>
-              <span id="stat-monthly-expense" class="text-base sm:text-lg font-bold text-rose-700">0 Ks</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-between">
-          <p class="text-xs font-bold text-emerald-100 mb-2">✨ စုစုပေါင်းအမြတ်ငွေ (အမြတ် - ကုန်ကျစရိတ်)</p>
-          <div class="space-y-1">
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-emerald-100">တစ်ရက်တာ အသားတင်:</span>
-              <span id="stat-daily-net-profit" class="text-lg sm:text-xl font-bold text-white">0 Ks</span>
-            </div>
-            <div class="flex justify-between items-baseline pt-1 border-t border-white/15">
-              <span class="text-xs text-emerald-100">တစ်လတာ အသားတင်:</span>
-              <span id="stat-monthly-net-profit" class="text-lg sm:text-xl font-bold text-amber-200">0 Ks</span>
-            </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+            <span>အမြတ်ထဲမှ နုတ်ပြီး</span>
+            <button onclick="switchTab('expenses')" class="text-rose-600 font-semibold hover:underline">အသေးစိတ်ကြည့် →</button>
           </div>
         </div>
 
       </div>
 
+      <!-- Sales History List -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-3.5 sm:p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -381,9 +349,8 @@
             <p class="text-[11px] text-slate-400">ဖျက်ပါက Stock ထဲသို့ အလိုအလျောက် ပြန်ပေါင်းပေးပါမည်</p>
           </div>
           <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs w-full sm:w-auto justify-center">
-            <button onclick="setSalesFilter('daily')" id="filter-daily" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium transition">ရွေးထားသောနေ့</button>
-            <button onclick="setSalesFilter('monthly')" id="filter-monthly" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium transition">ရွေးထားသောလ</button>
-            <button onclick="setSalesFilter('all')" id="filter-all" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium bg-white text-indigo-700 shadow transition">အားလုံး</button>
+            <button onclick="setSalesFilter('period')" id="filter-period" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium bg-white text-indigo-700 shadow transition">ရွေးထားသောရက်/လ</button>
+            <button onclick="setSalesFilter('all')" id="filter-all" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium text-slate-600 transition">အားလုံး</button>
           </div>
         </div>
 
@@ -599,7 +566,8 @@
       ? localStorage.getItem('kokhant_fit_mode') === '1'
       : window.innerWidth < 768;
 
-    let salesFilterMode = 'all';
+    let reportPeriodMode = 'daily'; // Default: Daily
+    let salesFilterMode = 'period'; // 'period' or 'all'
     let orderFilterMode = 'Pending';
     let currentTab = 'pos';
     let isSyncing = false;
@@ -1755,9 +1723,31 @@
       showToast('ဖျက်ပြီးပါပြီ');
     }
 
+    // ==================== 5. CLEAN 3-CARD REPORTS (DEFAULT DAILY -> SWITCH TO MONTHLY) ====================
+    function setReportPeriod(mode) {
+      reportPeriodMode = mode;
+      const dailyBtn = document.getElementById('period-btn-daily');
+      const monthlyBtn = document.getElementById('period-btn-monthly');
+      const dailyInput = document.getElementById('report-daily-date');
+      const monthInput = document.getElementById('report-monthly-month');
+
+      if (mode === 'daily') {
+        dailyBtn.className = 'px-3.5 py-1.5 rounded-lg font-bold bg-white text-indigo-700 shadow transition';
+        monthlyBtn.className = 'px-3.5 py-1.5 rounded-lg font-medium text-slate-600 transition';
+        dailyInput.classList.remove('hidden');
+        monthInput.classList.add('hidden');
+      } else {
+        monthlyBtn.className = 'px-3.5 py-1.5 rounded-lg font-bold bg-white text-emerald-700 shadow transition';
+        dailyBtn.className = 'px-3.5 py-1.5 rounded-lg font-medium text-slate-600 transition';
+        monthInput.classList.remove('hidden');
+        dailyInput.classList.add('hidden');
+      }
+      renderSalesReport();
+    }
+
     function setSalesFilter(mode) {
       salesFilterMode = mode;
-      ['daily', 'monthly', 'all'].forEach(m => {
+      ['period', 'all'].forEach(m => {
         const btn = document.getElementById(`filter-${m}`);
         btn.className = m === mode
           ? 'flex-1 sm:flex-initial px-3 py-1.5 rounded-md font-medium bg-white text-indigo-700 shadow transition'
@@ -1816,37 +1806,36 @@
       const selectedDay = dailyInput.value;
       const selectedMonth = monthInput.value;
 
+      // 1. Stock Value Card
       const stockCostVal = products.reduce((sum, p) => sum + (p.stock * p.buyPrice), 0);
       const stockTotalQty = products.reduce((sum, p) => sum + p.stock, 0);
       document.getElementById('stat-stock-cost-value').textContent = formatKs(stockCostVal);
       document.getElementById('stat-stock-total-qty').textContent = `${stockTotalQty} ခု`;
 
-      const dailySales = sales.filter(s => s.isoDate === selectedDay);
-      const dailyRev = dailySales.reduce((sum, s) => sum + Number(s.netTotal || 0), 0);
-      const dailyGrossProfit = dailySales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
-      document.getElementById('stat-daily-revenue').textContent = formatKs(dailyRev);
-      document.getElementById('stat-daily-count').textContent = `${dailySales.length} ခု`;
-      document.getElementById('stat-daily-gross-profit').textContent = formatKs(dailyGrossProfit);
+      // 2. Profit & Expenses for Selected Period (Daily by default, or Monthly)
+      const periodSales = reportPeriodMode === 'daily'
+        ? sales.filter(s => s.isoDate === selectedDay)
+        : sales.filter(s => s.isoMonth === selectedMonth);
 
-      const monthlySales = sales.filter(s => s.isoMonth === selectedMonth);
-      const monthlyRev = monthlySales.reduce((sum, s) => sum + Number(s.netTotal || 0), 0);
-      const monthlyGrossProfit = monthlySales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
-      document.getElementById('stat-monthly-revenue').textContent = formatKs(monthlyRev);
-      document.getElementById('stat-monthly-count').textContent = `${monthlySales.length} ခု`;
-      document.getElementById('stat-monthly-gross-profit').textContent = formatKs(monthlyGrossProfit);
+      const periodExpenses = reportPeriodMode === 'daily'
+        ? expenses.filter(e => e.isoDate === selectedDay)
+        : expenses.filter(e => e.isoMonth === selectedMonth);
 
-      const dailyExpense = expenses.filter(e => e.isoDate === selectedDay).reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      const monthlyExpense = expenses.filter(e => e.isoMonth === selectedMonth).reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      document.getElementById('stat-daily-expense').textContent = formatKs(dailyExpense);
-      document.getElementById('stat-monthly-expense').textContent = formatKs(monthlyExpense);
+      const revenue = periodSales.reduce((sum, s) => sum + Number(s.netTotal || 0), 0);
+      const grossProfit = periodSales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+      const totalExpense = periodExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const netProfit = grossProfit - totalExpense;
 
-      document.getElementById('stat-daily-net-profit').textContent = formatKs(dailyGrossProfit - dailyExpense);
-      document.getElementById('stat-monthly-net-profit').textContent = formatKs(monthlyGrossProfit - monthlyExpense);
+      const periodLabel = reportPeriodMode === 'daily' ? 'တစ်ရက်စာ' : 'တစ်လစာ';
+      document.getElementById('profit-card-title').textContent = `💰 အမြတ် (${periodLabel})`;
+      document.getElementById('expense-card-title').textContent = `💸 ကုန်ကျစရိတ် (${periodLabel})`;
+      document.getElementById('stat-net-profit').textContent = formatKs(netProfit);
+      document.getElementById('stat-gross-profit').textContent = formatKs(grossProfit);
+      document.getElementById('stat-revenue').textContent = formatKs(revenue);
+      document.getElementById('stat-expense-total').textContent = formatKs(totalExpense);
 
-      let list = sales;
-      if (salesFilterMode === 'daily') list = dailySales;
-      if (salesFilterMode === 'monthly') list = monthlySales;
-
+      // 3. Sales History Table
+      const list = salesFilterMode === 'period' ? periodSales : sales;
       const container = document.getElementById('sales-list-container');
       if (list.length === 0) {
         container.innerHTML = '<div class="p-8 text-center text-slate-400 text-sm">ရွေးချယ်ထားသော အချိန်အပိုင်းအတွင်း အရောင်းမှတ်တမ်း မရှိသေးပါ</div>';
